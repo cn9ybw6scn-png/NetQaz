@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetQaz.kz — Қазақша желі мамандарының платформасы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0066FF;
+            --primary-dark: #0052CC;
+            --bg: #0A0E17;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2332;
+            --text: #E5E7EB;
+            --text-muted: #9CA3AF;
+            --border: #1F2937;
+            --accent-green: #10B981;
+            --accent-yellow: #F59E0B;
+            --accent-red: #EF4444;
+            --accent-purple: #8B5CF6;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Ticker */
+        .ticker-bar {
+            background: var(--primary);
+            color: #fff;
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+        .ticker-content {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        .ticker-content span { margin-right: 60px; }
+        @keyframes ticker {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .navbar-brand span { color: var(--primary); }
+        .navbar-links { display: flex; gap: 24px; align-items: center; }
+        .navbar-links a {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .navbar-links a:hover, .navbar-links a.active {
+            color: #fff;
+            text-decoration: none;
+        }
+        .auth-buttons { display: flex; gap: 8px; }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+        /* Mobile menu */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 80px 24px 60px;
+            background: linear-gradient(135deg, #0A0E17 0%, #111827 50%, #0A0E17 100%);
+        }
+        .hero h1 { font-size: 48px; font-weight: 700; margin-bottom: 16px; }
+        .hero h1 span { color: var(--primary); }
+        .hero p { font-size: 18px; color: var(--text-muted); max-width: 600px; margin: 0 auto 32px; }
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 40px;
+        }
+        .hero-stat h3 { font-size: 32px; color: var(--primary); }
+        .hero-stat p { font-size: 14px; color: var(--text-muted); }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+        /* Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .section-header h2 { font-size: 24px; font-weight: 600; }
+
+        /* Filter */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* News Cards */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+        .news-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .news-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+        .news-card-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: var(--border);
+        }
+        .news-card-body { padding: 16px; }
+        .news-card-category {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .cat-dwdm { background: #7C3AED22; color: #A78BFA; }
+        .cat-wifi { background: #10B98122; color: #34D399; }
+        .cat-ccna { background: #0066FF22; color: #60A5FA; }
+        .cat-ccnp { background: #F59E0B22; color: #FBBF24; }
+        .cat-juniper { background: #06B6D422; color: #22D3EE; }
+        .cat-huawei { background: #EF444422; color: #F87171; }
+        .news-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .news-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+        .news-card-meta .read-time { color: var(--accent-green); }
+        .bookmark-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+        .bookmark-btn:hover, .bookmark-btn.saved { color: var(--accent-yellow); }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Auth Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .modal h2 { margin-bottom: 24px; text-align: center; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+        .form-group input:focus { outline: none; border-color: var(--primary); }
+        .modal .btn { width: 100%; margin-top: 8px; }
+        .modal-switch {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .modal-switch a { cursor: pointer; }
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .feature-card:hover { border-color: var(--primary); }
+        .feature-icon { font-size: 36px; margin-bottom: 12px; }
+        .feature-card h3 { font-size: 16px; margin-bottom: 8px; }
+        .feature-card p { font-size: 13px; color: var(--text-muted); }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 40px 24px;
+            margin-top: 60px;
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+        .footer-col h4 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+        .footer-col a { display: block; color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+        .footer-col a:hover { color: #fff; text-decoration: none; }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 24px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .navbar-links {
+                display: none;
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                background: var(--bg-card);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                padding: 16px 24px;
+                gap: 12px;
+            }
+            .navbar-links.open { display: flex; }
+            .hero h1 { font-size: 28px; }
+            .hero-stats { flex-direction: column; gap: 16px; }
+            .news-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr 1fr; }
+            .footer-inner { flex-direction: column; }
+            .auth-buttons { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker-bar">
+    <div class="ticker-content" id="tickerContent">
+        <span>NetQaz.kz — Қазақстандағы желі мамандарының бірінші қазақша платформасы</span>
+        <span>CCNA, CCNP, DWDM, Juniper, Huawei бойынша тегін оқу материалдары</span>
+        <span>Онлайн зертханада Cisco IOS командаларын тәжірибе жаса!</span>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <a href="index.html" class="navbar-brand">Net<span>Qaz</span>.kz</a>
+    <button class="menu-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">&#9776;</button>
+    <div class="navbar-links">
+        <a href="index.html" class="active">Жаңалықтар</a>
+        <a href="pages/forum.html">Форум</a>
+        <a href="pages/courses.html">Курстар</a>
+        <a href="pages/jobs.html">Вакансиялар</a>
+        <a href="pages/lab.html">Зертхана</a>
+    </div>
+    <div class="auth-buttons" id="authButtons">
+        <button class="btn btn-outline btn-sm" onclick="showModal('login')">Кіру</button>
+        <button class="btn btn-primary btn-sm" onclick="showModal('register')">Тіркелу</button>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <h1>Net<span>Qaz</span>.kz</h1>
+    <p>Қазақстандағы желі технологиялары мамандарына арналған алғашқы қазақша кешенді платформа</p>
+    <div class="hero-stats">
+        <div class="hero-stat"><h3>6+</h3><p>Тақырып саласы</p></div>
+        <div class="hero-stat"><h3>20+</h3><p>Зертхана тапсырмасы</p></div>
+        <div class="hero-stat"><h3>100%</h3><p>Қазақ тілінде</p></div>
+    </div>
+</section>
+
+<!-- News -->
+<div class="container">
+    <div class="section-header">
+        <h2>Жаңалықтар</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadNews()">Жаңарту</button>
+    </div>
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterNews('all', this)">Барлығы</button>
+        <button class="filter-btn" onclick="filterNews('dwdm', this)">DWDM</button>
+        <button class="filter-btn" onclick="filterNews('wifi', this)">Wi-Fi</button>
+        <button class="filter-btn" onclick="filterNews('ccna', this)">CCNA</button>
+        <button class="filter-btn" onclick="filterNews('ccnp', this)">CCNP</button>
+        <button class="filter-btn" onclick="filterNews('juniper', this)">Juniper</button>
+        <button class="filter-btn" onclick="filterNews('huawei', this)">Huawei</button>
+    </div>
+    <div id="newsGrid" class="news-grid">
+        <div class="loading"><div class="spinner"></div><p>Жаңалықтар жүктелуде...</p></div>
+    </div>
+
+    <!-- Features -->
+    <div class="section-header" style="margin-top: 60px;">
+        <h2>Платформа мүмкіндіктері</h2>
+    </div>
+    <div class="features-grid">
+        <a href="pages/forum.html" class="feature-card" style="text-decoration:none;color:inherit">
+            <div class="feature-icon">💬</div>
+            <h3>Форум</h3>
+            <p>Желі мамандарымен сұрақ-жауап алмасу</p>
+        </a>
+        <a href="pages/courses.html" class="feature-card" style="text-decoration:none;color:inherit">
+            <div class="feature-icon">📚</div>
+            <h3>Курстар</h3>
+            <p>CCNA, CCNP, DWDM бойынша тегін сабақтар</p>
+        </a>
+        <a href="pages/jobs.html" class="feature-card" style="text-decoration:none;color:inherit">
+            <div class="feature-icon">💼</div>
+            <h3>Вакансиялар</h3>
+            <p>Желі мамандарына арналған жұмыс орындары</p>
+        </a>
+        <a href="pages/lab.html" class="feature-card" style="text-decoration:none;color:inherit">
+            <div class="feature-icon">🖥️</div>
+            <h3>Зертхана</h3>
+            <p>Cisco IOS командаларын онлайн тәжірибеле</p>
+        </a>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-col">
+            <h4>NetQaz.kz</h4>
+            <p style="font-size:13px;color:var(--text-muted);max-width:250px">Қазақстандағы желі технологиялары мамандарына арналған алғашқы қазақша платформа</p>
+        </div>
+        <div class="footer-col">
+            <h4>Платформа</h4>
+            <a href="index.html">Жаңалықтар</a>
+            <a href="pages/forum.html">Форум</a>
+            <a href="pages/courses.html">Курстар</a>
+            <a href="pages/jobs.html">Вакансиялар</a>
+            <a href="pages/lab.html">Зертхана</a>
+        </div>
+        <div class="footer-col">
+            <h4>Тақырыптар</h4>
+            <a href="#">CCNA</a>
+            <a href="#">CCNP</a>
+            <a href="#">DWDM</a>
+            <a href="#">Juniper</a>
+            <a href="#">Huawei</a>
+        </div>
+        <div class="footer-col">
+            <h4>Байланыс</h4>
+            <a href="#">info@netqaz.kz</a>
+            <a href="#">Telegram</a>
+        </div>
+    </div>
+    <div class="footer-bottom">&copy; 2025 NetQaz.kz — Барлық құқықтар қорғалған</div>
+</footer>
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="authModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h2 id="modalTitle">Кіру</h2>
+        <div id="authForm">
+            <div class="form-group" id="nameGroup" style="display:none">
+                <label>Толық аты</label>
+                <input type="text" id="authName" placeholder="Аты-жөніңіз">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="authEmail" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label>Құпия сөз</label>
+                <input type="password" id="authPassword" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" id="authSubmit" onclick="handleAuth()">Кіру</button>
+            <div class="modal-switch">
+                <span id="switchText">Аккаунтыңыз жоқ па?</span>
+                <a id="switchLink" onclick="toggleAuthMode()">Тіркелу</a>
+            </div>
+            <p id="authError" style="color:var(--accent-red);font-size:13px;text-align:center;margin-top:8px;display:none"></p>
+        </div>
+    </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supabaseClient;
+let currentUser = null;
+let isLoginMode = true;
+let allArticles = [];
+
+if (CONFIG.SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+    supabaseClient = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    checkAuth();
+}
+
+async function checkAuth() {
+    if (!supabaseClient) return;
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (user) {
+        currentUser = user;
+        document.getElementById('authButtons').innerHTML =
+            `<span style="color:var(--text-muted);font-size:13px;margin-right:8px">${user.email}</span>
+             <button class="btn btn-outline btn-sm" onclick="logout()">Шығу</button>`;
+    }
+}
+
+function showModal(mode) {
+    isLoginMode = mode === 'login';
+    updateModalUI();
+    document.getElementById('authModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('authModal').classList.remove('active');
+    document.getElementById('authError').style.display = 'none';
+}
+
+function toggleAuthMode() {
+    isLoginMode = !isLoginMode;
+    updateModalUI();
+}
+
+function updateModalUI() {
+    document.getElementById('modalTitle').textContent = isLoginMode ? 'Кіру' : 'Тіркелу';
+    document.getElementById('authSubmit').textContent = isLoginMode ? 'Кіру' : 'Тіркелу';
+    document.getElementById('nameGroup').style.display = isLoginMode ? 'none' : 'block';
+    document.getElementById('switchText').textContent = isLoginMode ? 'Аккаунтыңыз жоқ па?' : 'Аккаунтыңыз бар ма?';
+    document.getElementById('switchLink').textContent = isLoginMode ? 'Тіркелу' : 'Кіру';
+}
+
+async function handleAuth() {
+    if (!supabaseClient) {
+        showError('Supabase бапталмаған. config.js файлын тексеріңіз.');
+        return;
+    }
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) { showError('Email мен құпия сөзді толтырыңыз'); return; }
+
+    let result;
+    if (isLoginMode) {
+        result = await supabaseClient.auth.signInWithPassword({ email, password });
+    } else {
+        const name = document.getElementById('authName').value;
+        result = await supabaseClient.auth.signUp({
+            email, password,
+            options: { data: { full_name: name } }
+        });
+    }
+
+    if (result.error) {
+        showError(result.error.message);
+    } else {
+        closeModal();
+        checkAuth();
+    }
+}
+
+function showError(msg) {
+    const el = document.getElementById('authError');
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+
+async function logout() {
+    if (!supabaseClient) return;
+    await supabaseClient.auth.signOut();
+    currentUser = null;
+    document.getElementById('authButtons').innerHTML =
+        `<button class="btn btn-outline btn-sm" onclick="showModal('login')">Кіру</button>
+         <button class="btn btn-primary btn-sm" onclick="showModal('register')">Тіркелу</button>`;
+}
+
+// News
+async function loadNews() {
+    const grid = document.getElementById('newsGrid');
+    grid.innerHTML = '<div class="loading"><div class="spinner"></div><p>Жаңалықтар жүктелуде...</p></div>';
+
+    if (CONFIG.NEWS_API_KEY === 'YOUR_NEWSAPI_KEY') {
+        grid.innerHTML = '<div class="loading"><p>NewsAPI кілті бапталмаған. config.js файлын тексеріңіз.</p></div>';
+        showDemoNews();
+        return;
+    }
+
+    try {
+        const q = 'network OR cisco OR juniper OR huawei OR wifi OR DWDM';
+        const resp = await fetch(
+            `https://newsapi.org/v2/everything?q=${encodeURIComponent(q)}&language=en&pageSize=20&sortBy=publishedAt&apiKey=${CONFIG.NEWS_API_KEY}`
+        );
+        const data = await resp.json();
+        if (data.articles && data.articles.length > 0) {
+            allArticles = data.articles.map(a => ({
+                title: a.title,
+                description: a.description || '',
+                url: a.url,
+                image: a.urlToImage,
+                source: a.source?.name || '',
+                date: a.publishedAt,
+                category: detectCategory(a.title + ' ' + (a.description || ''))
+            }));
+            if (CONFIG.CLAUDE_API_KEY !== 'YOUR_CLAUDE_API_KEY') {
+                await translateArticles();
+            }
+            renderNews(allArticles);
+        } else {
+            showDemoNews();
+        }
+    } catch (e) {
+        showDemoNews();
+    }
+}
+
+function detectCategory(text) {
+    text = text.toLowerCase();
+    if (text.includes('dwdm') || text.includes('optical') || text.includes('fiber')) return 'dwdm';
+    if (text.includes('wifi') || text.includes('wi-fi') || text.includes('wireless')) return 'wifi';
+    if (text.includes('ccna')) return 'ccna';
+    if (text.includes('ccnp')) return 'ccnp';
+    if (text.includes('juniper') || text.includes('junos')) return 'juniper';
+    if (text.includes('huawei')) return 'huawei';
+    return 'ccna';
+}
+
+async function translateArticles() {
+    try {
+        const titles = allArticles.map(a => a.title).join('\n---\n');
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': CONFIG.CLAUDE_API_KEY,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+                model: 'claude-haiku-4-5-20251001',
+                max_tokens: 4096,
+                messages: [{
+                    role: 'user',
+                    content: `Мына мақала тақырыптарын қазақ тіліне аудар. Әр тақырыпты --- белгісімен бөл. Тек аударманы жаз, басқа ештеңе қосба:\n\n${titles}`
+                }]
+            })
+        });
+        const data = await resp.json();
+        if (data.content && data.content[0]) {
+            const translated = data.content[0].text.split('---').map(s => s.trim());
+            allArticles.forEach((a, i) => {
+                if (translated[i]) a.title_kk = translated[i];
+            });
+        }
+    } catch (e) {
+        console.log('Translation skipped:', e);
+    }
+}
+
+function renderNews(articles) {
+    const grid = document.getElementById('newsGrid');
+    if (articles.length === 0) {
+        grid.innerHTML = '<div class="loading"><p>Бұл санатта жаңалық жоқ</p></div>';
+        return;
+    }
+    grid.innerHTML = articles.map((a, i) => {
+        const readTime = Math.max(2, Math.round((a.description?.length || 100) / 200));
+        const dateStr = a.date ? new Date(a.date).toLocaleDateString('kk-KZ') : '';
+        const title = a.title_kk || a.title;
+        return `
+        <div class="news-card">
+            ${a.image ? `<img class="news-card-img" src="${a.image}" alt="" onerror="this.style.display='none'">` : ''}
+            <div class="news-card-body">
+                <span class="news-card-category cat-${a.category}">${a.category.toUpperCase()}</span>
+                <div class="news-card-title">${title}</div>
+                <div class="news-card-meta">
+                    <span>${a.source} &middot; ${dateStr}</span>
+                    <span class="read-time">${readTime} мин оқу</span>
+                    <button class="bookmark-btn" onclick="toggleBookmark(${i})" title="Сақтау">&#9734;</button>
+                </div>
+                <a href="${a.url}" target="_blank" rel="noopener" style="font-size:13px;margin-top:8px;display:inline-block">Толық оқу &rarr;</a>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function filterNews(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (category === 'all') {
+        renderNews(allArticles);
+    } else {
+        renderNews(allArticles.filter(a => a.category === category));
+    }
+}
+
+async function toggleBookmark(index) {
+    if (!currentUser) { showModal('login'); return; }
+    const article = allArticles[index];
+    if (!supabaseClient) return;
+    const { data } = await supabaseClient.from('bookmarks')
+        .select('id').eq('user_id', currentUser.id).eq('article_url', article.url).single();
+    if (data) {
+        await supabaseClient.from('bookmarks').delete().eq('id', data.id);
+    } else {
+        await supabaseClient.from('bookmarks').insert({
+            user_id: currentUser.id,
+            article_url: article.url,
+            article_title: article.title
+        });
+    }
+}
+
+function showDemoNews() {
+    allArticles = [
+        { title: 'Cisco жаңа SD-WAN шешімін таныстырды', description: 'Cisco корпорациясы кәсіпорындарға арналған жаңа SD-WAN платформасын жариялады.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'ccna' },
+        { title: 'DWDM технологиясындағы жаңа рекорд — 800G', description: 'Оптикалық байланыс саласында 800 Гбит/с жылдамдыққа қол жеткізілді.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'dwdm' },
+        { title: 'Wi-Fi 7 стандарты ресми түрде бекітілді', description: 'IEEE 802.11be стандарты Wi-Fi 7 ретінде ресми бекітілді.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'wifi' },
+        { title: 'Juniper Networks AI-негізделген желі басқаруды дамытуда', description: 'Juniper Mist AI платформасы жаңа мүмкіндіктермен толықтырылды.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'juniper' },
+        { title: 'Huawei 5G желілерін Қазақстанда кеңейтуде', description: 'Huawei компаниясы Қазақстандағы 5G инфрақұрылымын дамыту жоспарларын ашықтады.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'huawei' },
+        { title: 'CCNP Enterprise сертификациясының жаңа форматы', description: 'Cisco CCNP Enterprise емтиханының жаңартылған нұсқасы 2025 жылдан бастап қолданысқа енеді.', url: '#', image: '', source: 'NetQaz Demo', date: new Date().toISOString(), category: 'ccnp' },
+    ];
+    renderNews(allArticles);
+}
+
+// Init
+loadNews();
+</script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн зертхана — NetQaz.kz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #0066FF; --bg: #0A0E17; --bg-card: #111827; --text: #E5E7EB; --text-muted: #9CA3AF; --border: #1F2937; --accent-green: #10B981; --accent-yellow: #F59E0B; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: var(--primary); text-decoration: none; }
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 22px; font-weight: 700; color: #fff; }
+        .navbar-brand span { color: var(--primary); }
+        .navbar-links { display: flex; gap: 24px; }
+        .navbar-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; }
+        .navbar-links a:hover, .navbar-links a.active { color: #fff; text-decoration: none; }
+        .menu-toggle { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .lab-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+
+        /* Tasks sidebar */
+        .tasks-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-height: calc(100vh - 140px); overflow-y: auto; }
+        .tasks-panel h3 { font-size: 16px; margin-bottom: 12px; }
+        .task-item { padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; }
+        .task-item:hover, .task-item.active { border-color: var(--primary); }
+        .task-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+        .task-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; }
+        .diff-easy { color: var(--accent-green); }
+        .diff-medium { color: var(--accent-yellow); }
+        .diff-hard { color: #EF4444; }
+
+        /* Terminal */
+        .terminal-panel { display: flex; flex-direction: column; }
+        .terminal-header { background: #1a1a2e; border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .terminal-header .dots { display: flex; gap: 6px; }
+        .terminal-header .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #EF4444; }
+        .dot-yellow { background: #F59E0B; }
+        .dot-green { background: #10B981; }
+        .terminal-title { font-size: 13px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .platform-select { display: flex; gap: 4px; }
+        .platform-btn { padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+        .platform-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .terminal {
+            background: #0d0d1a;
+            border: 1px solid var(--border);
+            border-radius: 0 0 12px 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            min-height: 400px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+        .terminal-output { white-space: pre-wrap; word-break: break-all; }
+        .terminal-output .cmd { color: #22D3EE; }
+        .terminal-output .output { color: #D1D5DB; }
+        .terminal-output .error { color: #F87171; }
+        .terminal-output .success { color: #34D399; }
+        .terminal-input-line { display: flex; align-items: center; margin-top: 4px; }
+        .terminal-prompt { color: var(--accent-green); margin-right: 8px; white-space: nowrap; }
+        .terminal-input {
+            flex: 1; background: transparent; border: none; color: #22D3EE;
+            font-family: 'JetBrains Mono', monospace; font-size: 14px; outline: none;
+        }
+
+        /* Task detail */
+        .task-detail { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+        .task-detail h3 { font-size: 15px; margin-bottom: 8px; }
+        .task-detail p { font-size: 13px; color: var(--text-muted); }
+        .hint-btn { margin-top: 8px; font-size: 13px; }
+        .hints-list { margin-top: 8px; font-size: 13px; color: var(--accent-yellow); }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .navbar-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-direction: column; padding: 16px 24px; gap: 12px; }
+            .navbar-links.open { display: flex; }
+            .lab-layout { grid-template-columns: 1fr; }
+            .tasks-panel { max-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">Net<span>Qaz</span>.kz</a>
+    <button class="menu-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">&#9776;</button>
+    <div class="navbar-links">
+        <a href="../index.html">Жаңалықтар</a>
+        <a href="forum.html">Форум</a>
+        <a href="courses.html">Курстар</a>
+        <a href="jobs.html">Вакансиялар</a>
+        <a href="lab.html" class="active">Зертхана</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 style="margin-bottom:24px">Онлайн зертхана</h2>
+    <div class="lab-layout">
+        <div class="tasks-panel">
+            <h3>Тапсырмалар</h3>
+            <div class="filter-bar" style="margin-bottom:12px">
+                <button class="filter-btn active" onclick="filterTasks('all',this)">Барлығы</button>
+                <button class="filter-btn" onclick="filterTasks('easy',this)">Оңай</button>
+                <button class="filter-btn" onclick="filterTasks('medium',this)">Орташа</button>
+                <button class="filter-btn" onclick="filterTasks('hard',this)">Қиын</button>
+            </div>
+            <div id="tasksList"></div>
+            <div id="taskDetail" class="task-detail" style="display:none">
+                <h3 id="taskDetailTitle"></h3>
+                <p id="taskDetailDesc"></p>
+                <button class="btn btn-outline hint-btn" onclick="showHint()">Кеңес көру</button>
+                <div id="hintsList" class="hints-list"></div>
+                <button class="btn btn-primary" onclick="checkSolution()" style="margin-top:8px;font-size:13px">Тексеру</button>
+            </div>
+        </div>
+
+        <div class="terminal-panel">
+            <div class="terminal-header">
+                <div class="dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+                <span class="terminal-title" id="terminalTitle">Cisco IOS — Router</span>
+                <div class="platform-select">
+                    <button class="platform-btn active" onclick="setPlatform('cisco',this)">Cisco</button>
+                    <button class="platform-btn" onclick="setPlatform('juniper',this)">Juniper</button>
+                    <button class="platform-btn" onclick="setPlatform('huawei',this)">Huawei</button>
+                </div>
+            </div>
+            <div class="terminal" id="terminal" onclick="document.getElementById('termInput').focus()">
+                <div class="terminal-output" id="termOutput"></div>
+                <div class="terminal-input-line">
+                    <span class="terminal-prompt" id="termPrompt">Router></span>
+                    <input type="text" class="terminal-input" id="termInput" autofocus autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let platform = 'cisco';
+let mode = 'user';
+let hostname = 'Router';
+let history = [];
+let histIndex = -1;
+let currentTask = null;
+let hintIndex = 0;
+let tasks = [];
+
+const ciscoCommands = {
+    'show ip interface brief': () => `Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     192.168.1.1     YES manual up                    up
+GigabitEthernet0/1     10.0.0.1        YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+Loopback0              1.1.1.1         YES manual up                    up
+Serial0/0/0            172.16.1.1      YES manual up                    up`,
+
+    'show ip route': () => `Codes: C - connected, S - static, R - RIP, O - OSPF, B - BGP
+Gateway of last resort is 10.0.0.254 to network 0.0.0.0
+
+C    192.168.1.0/24 is directly connected, GigabitEthernet0/0
+C    10.0.0.0/24 is directly connected, GigabitEthernet0/1
+O    172.16.0.0/16 [110/20] via 10.0.0.2, 00:15:32, GigabitEthernet0/1
+S    0.0.0.0/0 [1/0] via 10.0.0.254
+O    192.168.2.0/24 [110/30] via 10.0.0.2, 00:10:15, GigabitEthernet0/1`,
+
+    'show ip ospf neighbor': () => `Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.0.0.2          1   FULL/DR         00:00:35    10.0.0.2        GigabitEthernet0/1
+172.16.1.2        1   FULL/BDR        00:00:32    172.16.1.2      Serial0/0/0`,
+
+    'show running-config': () => `Building configuration...
+
+Current configuration : 1024 bytes
+!
+hostname ${hostname}
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.1 255.255.255.0
+ no shutdown
+!
+router ospf 1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.0.0.254
+!
+end`,
+
+    'show vlan brief': () => `VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/1, Fa0/2, Fa0/3
+10   MANAGEMENT                       active    Fa0/4, Fa0/5
+20   USERS                            active    Fa0/6, Fa0/7, Fa0/8
+30   SERVERS                          active    Fa0/9, Fa0/10
+99   NATIVE                           active`,
+
+    'show cdp neighbors': () => `Capability Codes: R - Router, S - Switch, H - Host
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+Switch1          Gig 0/0           172          S         WS-C2960  Fas 0/1
+Router2          Ser 0/0/0         145          R         ISR4321   Ser 0/0/0`,
+
+    'show interfaces': () => `GigabitEthernet0/0 is up, line protocol is up
+  Hardware is iGbE, address is 0050.7966.6800
+  Internet address is 192.168.1.1/24
+  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec
+     reliability 255/255, txload 1/255, rxload 1/255
+  5 minute input rate 1000 bits/sec, 2 packets/sec
+  5 minute output rate 2000 bits/sec, 3 packets/sec
+     1024 packets input, 65536 bytes
+     2048 packets output, 131072 bytes`,
+
+    'show version': () => `Cisco IOS Software, Version 15.7(3)M
+ROM: System Bootstrap, Version 15.7
+${hostname} uptime is 5 days, 12 hours, 30 minutes
+System image file is "flash:c2900-universalk9-mz.SPA.157-3.M.bin"
+Cisco ISR4321 (revision 1.0) with 4194304K bytes of memory.
+2 Gigabit Ethernet interfaces
+2 Serial interfaces`,
+
+    'show arp': () => `Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.1.1             -  0050.7966.6800  ARPA   GigabitEthernet0/0
+Internet  192.168.1.10           5  0050.7966.6801  ARPA   GigabitEthernet0/0
+Internet  10.0.0.1               -  0050.7966.6801  ARPA   GigabitEthernet0/1
+Internet  10.0.0.2              12  0050.7966.6802  ARPA   GigabitEthernet0/1`,
+
+    'show ip protocols': () => `Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 1.1.1.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.1.0 0.0.0.255 area 0
+    10.0.0.0 0.0.0.255 area 0`,
+};
+
+function getPrompt() {
+    if (platform === 'cisco') {
+        if (mode === 'user') return `${hostname}>`;
+        if (mode === 'privileged') return `${hostname}#`;
+        if (mode === 'config') return `${hostname}(config)#`;
+        if (mode === 'config-if') return `${hostname}(config-if)#`;
+        if (mode === 'config-router') return `${hostname}(config-router)#`;
+    }
+    if (platform === 'juniper') return `user@${hostname}>`;
+    if (platform === 'huawei') return `<${hostname}>`;
+    return '>';
+}
+
+function processCommand(cmd) {
+    cmd = cmd.trim();
+    if (!cmd) return '';
+
+    if (platform === 'cisco') return processCisco(cmd);
+    if (platform === 'juniper') return processJuniper(cmd);
+    if (platform === 'huawei') return processHuawei(cmd);
+    return '';
+}
+
+function processCisco(cmd) {
+    const lower = cmd.toLowerCase();
+
+    if (lower === 'enable') { mode = 'privileged'; return ''; }
+    if (lower === 'disable') { mode = 'user'; return ''; }
+    if (lower === 'configure terminal' || lower === 'conf t') {
+        if (mode !== 'privileged') return "% Invalid input detected";
+        mode = 'config'; return 'Enter configuration commands, one per line. End with CNTL/Z.';
+    }
+    if (lower === 'exit') {
+        if (mode === 'config-if' || mode === 'config-router') mode = 'config';
+        else if (mode === 'config') mode = 'privileged';
+        else if (mode === 'privileged') mode = 'user';
+        return '';
+    }
+    if (lower === 'end') { mode = 'privileged'; return ''; }
+
+    if (lower.startsWith('interface ') && mode === 'config') { mode = 'config-if'; return ''; }
+    if (lower.startsWith('router ') && mode === 'config') { mode = 'config-router'; return ''; }
+    if (lower.startsWith('hostname ') && mode === 'config') { hostname = cmd.split(' ')[1]; return ''; }
+
+    if (lower.startsWith('ping ')) {
+        const ip = cmd.split(' ')[1];
+        return `Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to ${ip}, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms`;
+    }
+
+    if (lower === 'clear') return '__CLEAR__';
+
+    for (const [key, fn] of Object.entries(ciscoCommands)) {
+        if (lower === key || lower.startsWith(key)) return fn();
+    }
+
+    if (lower === '?' || lower === 'help') {
+        if (mode === 'user') return 'enable    Turn on privileged commands\nshow      Show running system information\nping      Send echo messages';
+        if (mode === 'privileged') return 'configure  Enter configuration mode\nshow       Show running system information\nping       Send echo messages\nclear      Reset functions\ndisable    Turn off privileged commands';
+        if (mode === 'config') return 'hostname   Set system hostname\ninterface  Select an interface to configure\nrouter     Enable a routing process\nexit       Exit from configure mode\nend        Exit from configure mode';
+    }
+
+    return `% Invalid input detected at '^' marker.\n% Type "?" for help.`;
+}
+
+function processJuniper(cmd) {
+    const lower = cmd.toLowerCase();
+    if (lower === 'show interfaces terse') return `Interface               Admin Link Proto    Local                 Remote
+ge-0/0/0                up    up   inet     192.168.1.1/24
+ge-0/0/1                up    up   inet     10.0.0.1/24
+lo0.0                   up    up   inet     1.1.1.1/32`;
+    if (lower === 'show route') return `inet.0: 5 destinations, 5 routes
++ = Active Route
+
+0.0.0.0/0          *[Static/5] 1d 05:30:00
+                    > to 10.0.0.254 via ge-0/0/1
+192.168.1.0/24     *[Direct/0] 2d 10:15:00
+                    > via ge-0/0/0
+10.0.0.0/24        *[Direct/0] 2d 10:15:00
+                    > via ge-0/0/1
+172.16.0.0/16      *[OSPF/10] 00:45:12, metric 20
+                    > to 10.0.0.2 via ge-0/0/1`;
+    if (lower === 'show ospf neighbor') return `Address          Interface            State     ID               Pri  Dead
+10.0.0.2         ge-0/0/1             Full      10.0.0.2         128    35`;
+    if (lower === 'show configuration') return `system {\n    host-name ${hostname};\n}\ninterfaces {\n    ge-0/0/0 {\n        unit 0 {\n            family inet {\n                address 192.168.1.1/24;\n            }\n        }\n    }\n}\nprotocols {\n    ospf {\n        area 0.0.0.0 {\n            interface ge-0/0/0.0;\n            interface ge-0/0/1.0;\n        }\n    }\n}`;
+    if (lower === 'clear') return '__CLEAR__';
+    if (lower === '?' || lower === 'help') return 'show interfaces terse   Show interface status\nshow route              Show routing table\nshow ospf neighbor      Show OSPF neighbors\nshow configuration      Show configuration';
+    return `unknown command: ${cmd}`;
+}
+
+function processHuawei(cmd) {
+    const lower = cmd.toLowerCase();
+    if (lower === 'display ip interface brief') return `Interface                         IP Address/Mask      Physical   Protocol
+GE0/0/0                           192.168.1.1/24       up         up
+GE0/0/1                           10.0.0.1/24          up         up
+LoopBack0                         1.1.1.1/32           up         up(s)`;
+    if (lower === 'display ip routing-table') return `Route Flags: R - relay, D - download to fib
+Routing Tables: Public
+         Destinations : 5        Routes : 5
+
+Destination/Mask    Proto   Pre  Cost      Flags NextHop         Interface
+0.0.0.0/0           Static  60   0          RD   10.0.0.254      GE0/0/1
+10.0.0.0/24         Direct  0    0          D    10.0.0.1        GE0/0/1
+192.168.1.0/24      Direct  0    0          D    192.168.1.1     GE0/0/0
+172.16.0.0/16       OSPF    10   20         D    10.0.0.2        GE0/0/1`;
+    if (lower === 'display ospf peer') return `OSPF Process 1 with Router ID 1.1.1.1
+  Peer Statistic Information
+ Area 0.0.0.0 interface 10.0.0.1(GE0/0/1)'s neighbors
+ Router ID: 10.0.0.2          Address: 10.0.0.2
+   State: Full  Mode:Nbr is Master  Priority: 1`;
+    if (lower === 'display current-configuration') return `#\nsysname ${hostname}\n#\ninterface GigabitEthernet0/0/0\n ip address 192.168.1.1 255.255.255.0\n#\ninterface GigabitEthernet0/0/1\n ip address 10.0.0.1 255.255.255.0\n#\nospf 1 router-id 1.1.1.1\n area 0.0.0.0\n  network 192.168.1.0 0.0.0.255\n  network 10.0.0.0 0.0.0.255\n#`;
+    if (lower === 'clear') return '__CLEAR__';
+    if (lower === '?' || lower === 'help') return 'display ip interface brief        Show interfaces\ndisplay ip routing-table          Show routes\ndisplay ospf peer                 Show OSPF peers\ndisplay current-configuration     Show config';
+    return `Error: Unrecognized command "${cmd}".`;
+}
+
+function appendOutput(text, cls) {
+    const el = document.getElementById('termOutput');
+    const span = document.createElement('span');
+    span.className = cls || 'output';
+    span.textContent = text + '\n';
+    el.appendChild(span);
+}
+
+function scrollTerminal() {
+    const term = document.getElementById('terminal');
+    term.scrollTop = term.scrollHeight;
+}
+
+const input = document.getElementById('termInput');
+input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        const cmd = input.value;
+        input.value = '';
+        if (cmd.trim()) { history.unshift(cmd); histIndex = -1; }
+
+        appendOutput(getPrompt() + ' ' + cmd, 'cmd');
+        const result = processCommand(cmd);
+        if (result === '__CLEAR__') {
+            document.getElementById('termOutput').innerHTML = '';
+        } else if (result) {
+            if (result.startsWith('%') || result.startsWith('Error')) {
+                appendOutput(result, 'error');
+            } else {
+                appendOutput(result, 'output');
+            }
+        }
+        document.getElementById('termPrompt').textContent = getPrompt();
+        scrollTerminal();
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (histIndex < history.length - 1) { histIndex++; input.value = history[histIndex]; }
+    } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (histIndex > 0) { histIndex--; input.value = history[histIndex]; }
+        else { histIndex = -1; input.value = ''; }
+    }
+});
+
+function setPlatform(p, btn) {
+    platform = p;
+    mode = 'user';
+    hostname = 'Router';
+    document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const names = { cisco: 'Cisco IOS — Router', juniper: 'Juniper Junos — Router', huawei: 'Huawei VRP — Router' };
+    document.getElementById('terminalTitle').textContent = names[p];
+    document.getElementById('termOutput').innerHTML = '';
+    appendOutput(`\n${names[p]} Terminal Simulator\nТүрі: "?" немесе "help" — командалар тізімін көру\n`, 'success');
+    document.getElementById('termPrompt').textContent = getPrompt();
+}
+
+// Tasks
+tasks = [
+    { id: 1, title: 'Интерфейстер тізімін қарау', description: 'show ip interface brief командасын қолданып, барлық интерфейстердің күйін тексеріңіз.', category: 'ccna', difficulty: 'easy', platform: 'cisco', solution: 'show ip interface brief', hints: ['show командасын қолданыңыз', 'ip interface brief — толық нұсқа'] },
+    { id: 2, title: 'Маршруттау кестесін тексеру', description: 'Маршруттау кестесін көрсетіңіз. OSPF маршруттарын анықтаңыз.', category: 'ccna', difficulty: 'easy', platform: 'cisco', solution: 'show ip route', hints: ['show ip ... командасын қолданыңыз', 'route — маршрут кестесі'] },
+    { id: 3, title: 'OSPF көршілерді тексеру', description: 'OSPF көршілер тізімін қараңыз. Олардың State-і қандай?', category: 'ccna', difficulty: 'medium', platform: 'cisco', solution: 'show ip ospf neighbor', hints: ['show ip ospf ... командасын қолданыңыз'] },
+    { id: 4, title: 'Enable режиміне кіру', description: 'Привилегиялық режимге көшіңіз, сосын running-config-ты қараңыз.', category: 'ccna', difficulty: 'easy', platform: 'cisco', solution: 'show running-config', hints: ['Алдымен enable командасын жазыңыз', 'Сосын show running-config'] },
+    { id: 5, title: 'VLAN конфигурациясы', description: 'VLAN тізімін қарап, қандай VLAN-дар бар екенін анықтаңыз.', category: 'ccna', difficulty: 'medium', platform: 'cisco', solution: 'show vlan brief', hints: ['show vlan ... командасын қолданыңыз'] },
+    { id: 6, title: 'Hostname өзгерту', description: 'Роутердің атын "NetQaz-R1" деп өзгертіңіз. (enable → conf t → hostname)', category: 'ccna', difficulty: 'medium', platform: 'cisco', solution: 'hostname NetQaz-R1', hints: ['enable → configure terminal → hostname <name>'] },
+    { id: 7, title: 'Байланысты тексеру', description: '192.168.1.10 мекенжайына ping жіберіңіз.', category: 'ccna', difficulty: 'easy', platform: 'cisco', solution: 'ping 192.168.1.10', hints: ['ping <IP мекенжай> форматын қолданыңыз'] },
+    { id: 8, title: 'CDP көршілер', description: 'CDP арқылы қосылған құрылғыларды тексеріңіз.', category: 'ccna', difficulty: 'easy', platform: 'cisco', solution: 'show cdp neighbors', hints: ['show cdp ... командасын қолданыңыз'] },
+    { id: 9, title: 'Juniper интерфейстері', description: 'Juniper платформасында интерфейстер тізімін қараңыз.', category: 'juniper', difficulty: 'easy', platform: 'juniper', solution: 'show interfaces terse', hints: ['show interfaces ... командасын қолданыңыз'] },
+    { id: 10, title: 'Huawei маршрут кестесі', description: 'Huawei платформасында маршруттау кестесін қараңыз.', category: 'huawei', difficulty: 'easy', platform: 'huawei', solution: 'display ip routing-table', hints: ['display ip ... командасын қолданыңыз'] },
+];
+
+function renderTasks(list) {
+    document.getElementById('tasksList').innerHTML = list.map(t => {
+        const diffLabel = { easy: 'Оңай', medium: 'Орташа', hard: 'Қиын' };
+        return `<div class="task-item ${currentTask?.id === t.id ? 'active' : ''}" onclick="selectTask(${t.id})">
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">
+                <span class="diff-${t.difficulty}">${diffLabel[t.difficulty]}</span>
+                <span>${t.platform}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function filterTasks(diff, btn) {
+    document.querySelectorAll('.tasks-panel .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks(diff === 'all' ? tasks : tasks.filter(t => t.difficulty === diff));
+}
+
+function selectTask(id) {
+    currentTask = tasks.find(t => t.id === id);
+    hintIndex = 0;
+    document.getElementById('hintsList').innerHTML = '';
+    document.getElementById('taskDetail').style.display = 'block';
+    document.getElementById('taskDetailTitle').textContent = currentTask.title;
+    document.getElementById('taskDetailDesc').textContent = currentTask.description;
+    if (currentTask.platform !== platform) {
+        const btn = document.querySelector(`.platform-btn[onclick*="${currentTask.platform}"]`);
+        if (btn) setPlatform(currentTask.platform, btn);
+    }
+    renderTasks(tasks);
+}
+
+function showHint() {
+    if (!currentTask) return;
+    const hints = currentTask.hints || [];
+    if (hintIndex < hints.length) {
+        const el = document.getElementById('hintsList');
+        el.innerHTML += `<p>${hintIndex + 1}. ${hints[hintIndex]}</p>`;
+        hintIndex++;
+    }
+}
+
+function checkSolution() {
+    if (!currentTask) return;
+    const lastCmd = history[0]?.toLowerCase().trim();
+    const sol = currentTask.solution.toLowerCase().trim();
+    if (lastCmd === sol || (lastCmd && sol.includes(lastCmd))) {
+        appendOutput(`\n✅ Тапсырма орындалды! "${currentTask.title}" сәтті аяқталды.\n`, 'success');
+    } else {
+        appendOutput(`\n❌ Дұрыс емес. "${currentTask.solution}" командасын қолданып көріңіз.\n`, 'error');
+    }
+    scrollTerminal();
+}
+
+// Init
+appendOutput(`Cisco IOS Terminal Simulator\nNetQaz.kz — Онлайн зертхана\nТүрі: "?" немесе "help" — командалар тізімін көру\n`, 'success');
+renderTasks(tasks);
+</script>
+</body>
+</html>

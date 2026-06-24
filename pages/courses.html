@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курстар — NetQaz.kz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #0066FF; --primary-dark: #0052CC; --bg: #0A0E17; --bg-card: #111827; --text: #E5E7EB; --text-muted: #9CA3AF; --border: #1F2937; --accent-green: #10B981; --accent-yellow: #F59E0B; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: var(--primary); text-decoration: none; }
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 22px; font-weight: 700; color: #fff; }
+        .navbar-brand span { color: var(--primary); }
+        .navbar-links { display: flex; gap: 24px; }
+        .navbar-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; }
+        .navbar-links a:hover, .navbar-links a.active { color: #fff; text-decoration: none; }
+        .menu-toggle { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .section-header h2 { font-size: 24px; }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .course-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; cursor: pointer; }
+        .course-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .course-img { width: 100%; height: 160px; background: linear-gradient(135deg, #1a2332, #0A0E17); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .course-body { padding: 16px; }
+        .course-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+        .level-beginner { background: #10B98122; color: #34D399; }
+        .level-intermediate { background: #F59E0B22; color: #FBBF24; }
+        .level-advanced { background: #EF444422; color: #F87171; }
+        .level-expert { background: #8B5CF622; color: #A78BFA; }
+        .course-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .course-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .course-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+        .course-rating { color: var(--accent-yellow); }
+        .free-badge { background: var(--accent-green); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+        /* Course Detail */
+        .course-detail { display: none; }
+        .course-detail.active { display: block; }
+        .back-btn { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 14px; margin-bottom: 16px; }
+        .lesson-list { margin-top: 24px; }
+        .lesson-item { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; }
+        .lesson-item:hover { border-color: var(--primary); }
+        .lesson-num { width: 32px; height: 32px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+        .lesson-item.completed .lesson-num { background: var(--accent-green); color: #fff; }
+        .lesson-info { flex: 1; }
+        .lesson-title { font-size: 14px; font-weight: 500; }
+        .lesson-duration { font-size: 12px; color: var(--text-muted); }
+
+        /* Lesson View */
+        .lesson-view { display: none; }
+        .lesson-view.active { display: block; }
+        .video-container { position: relative; width: 100%; padding-bottom: 56.25%; margin-bottom: 24px; border-radius: 12px; overflow: hidden; background: #000; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .lesson-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .lesson-content h2, .lesson-content h3 { margin: 16px 0 8px; }
+        .lesson-content p { margin-bottom: 12px; }
+        .lesson-content code { background: var(--border); padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+        .lesson-nav { display: flex; justify-content: space-between; margin-top: 24px; }
+        .pdf-viewer { width: 100%; height: 500px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; }
+
+        .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .navbar-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-direction: column; padding: 16px 24px; gap: 12px; }
+            .navbar-links.open { display: flex; }
+            .courses-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">Net<span>Qaz</span>.kz</a>
+    <button class="menu-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">&#9776;</button>
+    <div class="navbar-links">
+        <a href="../index.html">Жаңалықтар</a>
+        <a href="forum.html">Форум</a>
+        <a href="courses.html" class="active">Курстар</a>
+        <a href="jobs.html">Вакансиялар</a>
+        <a href="lab.html">Зертхана</a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Catalog -->
+    <div id="catalogView">
+        <div class="section-header">
+            <h2>Оқыту курстары</h2>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterCourses('all', this)">Барлығы</button>
+            <button class="filter-btn" onclick="filterCourses('ccna', this)">CCNA</button>
+            <button class="filter-btn" onclick="filterCourses('ccnp', this)">CCNP</button>
+            <button class="filter-btn" onclick="filterCourses('dwdm', this)">DWDM</button>
+            <button class="filter-btn" onclick="filterCourses('wifi', this)">Wi-Fi</button>
+            <button class="filter-btn" onclick="filterCourses('juniper', this)">Juniper</button>
+            <button class="filter-btn" onclick="filterCourses('huawei', this)">Huawei</button>
+        </div>
+        <div id="coursesGrid" class="courses-grid">
+            <div class="loading"><div class="spinner"></div><p>Жүктелуде...</p></div>
+        </div>
+    </div>
+
+    <!-- Course Detail -->
+    <div id="courseDetail" class="course-detail">
+        <button class="back-btn" onclick="showCatalog()">&larr; Курстар тізіміне оралу</button>
+        <h2 id="courseTitle"></h2>
+        <p id="courseDesc" style="color:var(--text-muted);margin:8px 0 16px"></p>
+        <div id="courseInfo" style="display:flex;gap:16px;margin-bottom:24px;font-size:13px;color:var(--text-muted)"></div>
+        <h3 style="margin-bottom:12px">Сабақтар</h3>
+        <div id="lessonsList" class="lesson-list"></div>
+    </div>
+
+    <!-- Lesson View -->
+    <div id="lessonView" class="lesson-view">
+        <button class="back-btn" onclick="showCourseDetail()">&larr; Сабақтар тізіміне оралу</button>
+        <h2 id="lessonTitle" style="margin-bottom:16px"></h2>
+        <div id="videoContainer"></div>
+        <div id="pdfContainer"></div>
+        <div id="lessonContent" class="lesson-content"></div>
+        <div class="lesson-nav">
+            <button class="btn btn-outline" id="prevLesson" onclick="navigateLesson(-1)">&larr; Алдыңғы</button>
+            <button class="btn btn-primary" id="completeBtn" onclick="completeLesson()">Аяқталды</button>
+            <button class="btn btn-outline" id="nextLesson" onclick="navigateLesson(1)">Келесі &rarr;</button>
+        </div>
+    </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb;
+let courses = [];
+let lessons = [];
+let currentCourseId = null;
+let currentLessonIndex = 0;
+const completedLessons = JSON.parse(localStorage.getItem('nq_completed') || '[]');
+const levelLabels = { beginner: 'Бастауыш', intermediate: 'Орташа', advanced: 'Жоғары', expert: 'Маман' };
+const icons = { ccna: '🌐', ccnp: '🔧', dwdm: '🔬', wifi: '📡', juniper: '🌿', huawei: '📱' };
+
+if (CONFIG.SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+    sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    loadCourses();
+} else {
+    showDemoCourses();
+}
+
+async function loadCourses() {
+    const { data, error } = await sb.from('courses').select('*').order('created_at');
+    if (error || !data?.length) { showDemoCourses(); return; }
+    courses = data;
+    renderCourses(courses);
+}
+
+function renderCourses(list) {
+    const el = document.getElementById('coursesGrid');
+    el.innerHTML = list.map(c => `
+        <div class="course-card" onclick="openCourse(${c.id})">
+            <div class="course-img">${icons[c.category] || '📚'}</div>
+            <div class="course-body">
+                <span class="course-badge level-${c.level}">${levelLabels[c.level] || c.level}</span>
+                ${c.is_free ? '<span class="free-badge" style="margin-left:6px">ТЕГІН</span>' : ''}
+                <div class="course-title">${c.title}</div>
+                <div class="course-desc">${c.description || ''}</div>
+                <div class="course-meta">
+                    <span>${c.lessons_count || 0} сабақ</span>
+                    <span class="course-rating">${'★'.repeat(Math.round(c.rating || 0))}${'☆'.repeat(5 - Math.round(c.rating || 0))} ${c.rating || 0}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterCourses(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCourses(cat === 'all' ? courses : courses.filter(c => c.category === cat));
+}
+
+async function openCourse(id) {
+    currentCourseId = id;
+    const course = courses.find(c => c.id === id);
+    document.getElementById('courseTitle').textContent = course.title;
+    document.getElementById('courseDesc').textContent = course.description || '';
+    document.getElementById('courseInfo').innerHTML = `
+        <span class="course-badge level-${course.level}">${levelLabels[course.level]}</span>
+        <span>${course.lessons_count || 0} сабақ</span>
+        <span class="course-rating">${'★'.repeat(Math.round(course.rating || 0))} ${course.rating}</span>
+    `;
+
+    if (sb) {
+        const { data } = await sb.from('lessons').select('*').eq('course_id', id).order('order_num');
+        lessons = data || [];
+    } else {
+        lessons = getDemoLessons(id);
+    }
+    renderLessons();
+
+    document.getElementById('catalogView').style.display = 'none';
+    document.getElementById('courseDetail').classList.add('active');
+}
+
+function renderLessons() {
+    document.getElementById('lessonsList').innerHTML = lessons.map((l, i) => {
+        const done = completedLessons.includes(l.id);
+        return `<div class="lesson-item ${done ? 'completed' : ''}" onclick="openLesson(${i})">
+            <div class="lesson-num">${done ? '✓' : l.order_num}</div>
+            <div class="lesson-info">
+                <div class="lesson-title">${l.title}</div>
+                <div class="lesson-duration">${l.duration_min || 0} мин</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function openLesson(index) {
+    currentLessonIndex = index;
+    const lesson = lessons[index];
+    document.getElementById('lessonTitle').textContent = lesson.title;
+
+    const videoEl = document.getElementById('videoContainer');
+    if (lesson.video_url) {
+        const vid = lesson.video_url.includes('watch?v=') ? lesson.video_url.split('v=')[1]?.split('&')[0] : lesson.video_url.split('/').pop();
+        videoEl.innerHTML = `<div class="video-container"><iframe src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe></div>`;
+    } else { videoEl.innerHTML = ''; }
+
+    const pdfEl = document.getElementById('pdfContainer');
+    if (lesson.pdf_url) {
+        pdfEl.innerHTML = `<iframe class="pdf-viewer" src="${lesson.pdf_url}"></iframe>`;
+    } else { pdfEl.innerHTML = ''; }
+
+    document.getElementById('lessonContent').innerHTML = lesson.content || '<p>Мазмұн әзірленуде...</p>';
+    document.getElementById('prevLesson').disabled = index === 0;
+    document.getElementById('nextLesson').disabled = index === lessons.length - 1;
+
+    document.getElementById('courseDetail').classList.remove('active');
+    document.getElementById('lessonView').classList.add('active');
+}
+
+function navigateLesson(dir) {
+    const next = currentLessonIndex + dir;
+    if (next >= 0 && next < lessons.length) openLesson(next);
+}
+
+function completeLesson() {
+    const id = lessons[currentLessonIndex].id;
+    if (!completedLessons.includes(id)) {
+        completedLessons.push(id);
+        localStorage.setItem('nq_completed', JSON.stringify(completedLessons));
+    }
+    if (currentLessonIndex < lessons.length - 1) navigateLesson(1);
+}
+
+function showCourseDetail() {
+    document.getElementById('lessonView').classList.remove('active');
+    document.getElementById('courseDetail').classList.add('active');
+    renderLessons();
+}
+
+function showCatalog() {
+    document.getElementById('courseDetail').classList.remove('active');
+    document.getElementById('catalogView').style.display = 'block';
+}
+
+function showDemoCourses() {
+    courses = [
+        { id: 1, title: 'CCNA 200-301 — Толық курс қазақша', description: 'Cisco CCNA сертификациясына дайындық курсы. Желі негіздерінен бастап маршруттау мен коммутацияға дейін.', category: 'ccna', level: 'beginner', is_free: true, lessons_count: 5, rating: 4.8 },
+        { id: 2, title: 'DWDM технологиясы — Оптикалық байланыс', description: 'Dense Wavelength Division Multiplexing технологиясының негіздері мен практикалық қолданысы.', category: 'dwdm', level: 'advanced', is_free: true, lessons_count: 4, rating: 4.5 },
+        { id: 3, title: 'Wi-Fi желілерін жоспарлау және орнату', description: 'Кәсіпорын Wi-Fi желілерін дұрыс жоспарлау, орнату және оптимизациялау.', category: 'wifi', level: 'intermediate', is_free: true, lessons_count: 3, rating: 4.6 },
+        { id: 4, title: 'Juniper JNCIA — Бастауыш курс', description: 'Juniper Networks жабдықтарымен жұмыс істеудің негіздері. Junos OS командалары.', category: 'juniper', level: 'beginner', is_free: true, lessons_count: 3, rating: 4.3 },
+        { id: 5, title: 'CCNP Enterprise ENCOR 350-401', description: 'CCNP Enterprise Core емтиханына дайындық. Жоғары деңгейлі маршруттау, коммутация, қауіпсіздік.', category: 'ccnp', level: 'advanced', is_free: true, lessons_count: 4, rating: 4.7 },
+        { id: 6, title: 'Huawei HCIA — Желі негіздері', description: 'Huawei жабдықтарымен жұмыс істеу негіздері. VRP операциялық жүйесі.', category: 'huawei', level: 'beginner', is_free: true, lessons_count: 3, rating: 4.4 },
+    ];
+    renderCourses(courses);
+}
+
+function getDemoLessons(courseId) {
+    const demos = {
+        1: [
+            { id: 101, order_num: 1, title: '1-сабақ: OSI моделі', duration_min: 25, content: '<h2>OSI моделі</h2><p>OSI (Open Systems Interconnection) моделі — желілік коммуникацияның 7 қабатты моделі.</p><h3>Қабаттар:</h3><p>7. Application — Қолданба<br>6. Presentation — Ұсыныс<br>5. Session — Сессия<br>4. Transport — Тасымалдау<br>3. Network — Желі<br>2. Data Link — Деректер буыны<br>1. Physical — Физикалық</p><p>Әр қабат белгілі бір функцияны орындайды және жоғарғы/төменгі қабаттармен өзара әрекеттеседі.</p>' },
+            { id: 102, order_num: 2, title: '2-сабақ: TCP/IP моделі', duration_min: 20, content: '<h2>TCP/IP моделі</h2><p>TCP/IP — интернеттің негізі. 4 қабаттан тұрады:</p><p>4. Application<br>3. Transport (TCP, UDP)<br>2. Internet (IP)<br>1. Network Access</p>' },
+            { id: 103, order_num: 3, title: '3-сабақ: IP мекенжайлау', duration_min: 30, content: '<h2>IPv4 мекенжайлау</h2><p>IPv4 мекенжай 32 биттен тұрады. Мысалы: <code>192.168.1.1</code></p><p>Мекенжай екі бөліктен тұрады: желі бөлігі және хост бөлігі. Subnet mask арқылы бөлінеді.</p>' },
+            { id: 104, order_num: 4, title: '4-сабақ: Коммутация негіздері', duration_min: 25, content: '<h2>Коммутация (Switching)</h2><p>Switch — 2-қабатты құрылғы. MAC мекенжайлар кестесін пайдаланып кадрларды жібереді.</p><p>VLAN — виртуалды желі. Бір коммутатордағы порттарды логикалық топтарға бөлуге мүмкіндік береді.</p>' },
+            { id: 105, order_num: 5, title: '5-сабақ: Маршруттау негіздері', duration_min: 30, content: '<h2>Маршруттау (Routing)</h2><p>Router — 3-қабатты құрылғы. IP мекенжайлар бойынша пакеттерді жібереді.</p><p>Маршруттау кестесінде тағайындалатын желілер тізімі болады. Статикалық және динамикалық маршруттау бар.</p>' }
+        ]
+    };
+    return demos[courseId] || [
+        { id: courseId * 100 + 1, order_num: 1, title: '1-сабақ: Кіріспе', duration_min: 20, content: '<h2>Кіріспе</h2><p>Курстың бірінші сабағы. Мазмұн жуық арада қосылады.</p>' },
+        { id: courseId * 100 + 2, order_num: 2, title: '2-сабақ: Негізгі ұғымдар', duration_min: 25, content: '<h2>Негізгі ұғымдар</h2><p>Мазмұн әзірленуде...</p>' },
+        { id: courseId * 100 + 3, order_num: 3, title: '3-сабақ: Практика', duration_min: 30, content: '<h2>Практика</h2><p>Мазмұн әзірленуде...</p>' },
+    ];
+}
+</script>
+</body>
+</html>

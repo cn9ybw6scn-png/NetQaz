@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вакансиялар — NetQaz.kz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #0066FF; --bg: #0A0E17; --bg-card: #111827; --text: #E5E7EB; --text-muted: #9CA3AF; --border: #1F2937; --accent-green: #10B981; --accent-yellow: #F59E0B; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: var(--primary); text-decoration: none; }
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 22px; font-weight: 700; color: #fff; }
+        .navbar-brand span { color: var(--primary); }
+        .navbar-links { display: flex; gap: 24px; }
+        .navbar-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; }
+        .navbar-links a:hover, .navbar-links a.active { color: #fff; text-decoration: none; }
+        .menu-toggle { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+        .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+        .stat-card h3 { font-size: 28px; color: var(--primary); }
+        .stat-card p { font-size: 13px; color: var(--text-muted); }
+
+        .job-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 12px; transition: border-color 0.2s; cursor: pointer; }
+        .job-card:hover { border-color: var(--primary); }
+        .job-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .job-title { font-size: 16px; font-weight: 600; }
+        .job-company { font-size: 14px; color: var(--primary); margin-bottom: 4px; }
+        .new-badge { background: var(--accent-green); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .remote-badge { background: #8B5CF622; color: #A78BFA; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+        .job-meta { display: flex; gap: 16px; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; flex-wrap: wrap; }
+        .job-salary { color: var(--accent-green); font-weight: 600; }
+        .job-certs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .cert-tag { padding: 2px 8px; border-radius: 4px; background: var(--border); font-size: 11px; color: var(--text-muted); }
+
+        .job-detail-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+        .job-detail-overlay.active { display: flex; }
+        .job-detail { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+        .job-detail h2 { margin-bottom: 4px; }
+        .job-detail .close-btn { float: right; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+
+        .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .navbar-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-direction: column; padding: 16px 24px; gap: 12px; }
+            .navbar-links.open { display: flex; }
+            .stats-bar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">Net<span>Qaz</span>.kz</a>
+    <button class="menu-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">&#9776;</button>
+    <div class="navbar-links">
+        <a href="../index.html">Жаңалықтар</a>
+        <a href="forum.html">Форум</a>
+        <a href="courses.html">Курстар</a>
+        <a href="jobs.html" class="active">Вакансиялар</a>
+        <a href="lab.html">Зертхана</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 style="margin-bottom:24px">Жұмыс вакансиялары</h2>
+
+    <div class="stats-bar">
+        <div class="stat-card"><h3 id="totalJobs">0</h3><p>Белсенді вакансия</p></div>
+        <div class="stat-card"><h3 id="newJobs">0</h3><p>Бүгінгі жаңа</p></div>
+        <div class="stat-card"><h3 id="avgSalary">0 ₸</h3><p>Орташа жалақы</p></div>
+    </div>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterJobs('all', this)">Барлығы</button>
+        <button class="filter-btn" onclick="filterJobs('ccna', this)">CCNA</button>
+        <button class="filter-btn" onclick="filterJobs('ccnp', this)">CCNP</button>
+        <button class="filter-btn" onclick="filterJobs('dwdm', this)">DWDM</button>
+        <button class="filter-btn" onclick="filterJobs('juniper', this)">Juniper</button>
+        <button class="filter-btn" onclick="filterJobs('huawei', this)">Huawei</button>
+        <button class="filter-btn" onclick="filterJobs('remote', this)">Қашықтан</button>
+    </div>
+
+    <div id="jobsList"></div>
+</div>
+
+<div class="job-detail-overlay" id="jobDetailOverlay" onclick="if(event.target===this)closeDetail()">
+    <div class="job-detail">
+        <button class="close-btn" onclick="closeDetail()">&times;</button>
+        <div id="jobDetailContent"></div>
+    </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb;
+let jobs = [];
+
+if (CONFIG.SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+    sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    loadJobs();
+} else {
+    showDemoJobs();
+}
+
+async function loadJobs() {
+    const { data, error } = await sb.from('jobs').select('*').eq('is_active', true).order('created_at', { ascending: false });
+    if (error || !data?.length) { showDemoJobs(); return; }
+    jobs = data;
+    renderJobs(jobs);
+    updateStats(jobs);
+}
+
+function renderJobs(list) {
+    const el = document.getElementById('jobsList');
+    if (!list.length) { el.innerHTML = '<div class="loading"><p>Вакансия табылмады</p></div>'; return; }
+    const now = new Date();
+    el.innerHTML = list.map((j, i) => {
+        const isNew = (now - new Date(j.created_at)) / 86400000 < 3;
+        const salary = j.salary_min && j.salary_max ? `${(j.salary_min/1000).toFixed(0)}K - ${(j.salary_max/1000).toFixed(0)}K ₸` : '';
+        const certs = (j.required_certs || []).map(c => `<span class="cert-tag">${c}</span>`).join('');
+        return `<div class="job-card" onclick="showDetail(${i})">
+            <div class="job-header">
+                <div>
+                    <div class="job-company">${j.company}</div>
+                    <div class="job-title">${j.title}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                    ${isNew ? '<span class="new-badge">Жаңа</span>' : ''}
+                    ${j.is_remote ? '<span class="remote-badge">Қашықтан</span>' : ''}
+                </div>
+            </div>
+            <div class="job-meta">
+                <span>${j.location || ''}</span>
+                ${salary ? `<span class="job-salary">${salary}</span>` : ''}
+            </div>
+            ${certs ? `<div class="job-certs">${certs}</div>` : ''}
+        </div>`;
+    }).join('');
+}
+
+function updateStats(list) {
+    const now = new Date();
+    document.getElementById('totalJobs').textContent = list.length;
+    document.getElementById('newJobs').textContent = list.filter(j => (now - new Date(j.created_at)) / 86400000 < 1).length;
+    const salaries = list.filter(j => j.salary_min && j.salary_max);
+    const avg = salaries.length ? Math.round(salaries.reduce((s, j) => s + (j.salary_min + j.salary_max) / 2, 0) / salaries.length) : 0;
+    document.getElementById('avgSalary').textContent = avg ? `${(avg/1000).toFixed(0)}K ₸` : '—';
+}
+
+function filterJobs(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (cat === 'all') renderJobs(jobs);
+    else if (cat === 'remote') renderJobs(jobs.filter(j => j.is_remote));
+    else renderJobs(jobs.filter(j => j.category === cat || (j.required_certs || []).some(c => c.toLowerCase().includes(cat))));
+}
+
+function showDetail(index) {
+    const j = (document.querySelectorAll('.filter-btn.active')[0]?.textContent === 'Барлығы' ? jobs : jobs)[index];
+    const salary = j.salary_min && j.salary_max ? `${(j.salary_min/1000).toFixed(0)}K - ${(j.salary_max/1000).toFixed(0)}K ₸` : 'Көрсетілмеген';
+    const certs = (j.required_certs || []).map(c => `<span class="cert-tag">${c}</span>`).join(' ');
+    document.getElementById('jobDetailContent').innerHTML = `
+        <div class="job-company" style="font-size:16px;margin-bottom:4px">${j.company}</div>
+        <h2>${j.title}</h2>
+        <div style="display:flex;gap:16px;margin:16px 0;font-size:14px;color:var(--text-muted);flex-wrap:wrap">
+            <span>${j.location || ''}</span>
+            <span class="job-salary">${salary}</span>
+            ${j.is_remote ? '<span class="remote-badge">Қашықтан</span>' : '<span>Кеңседе</span>'}
+        </div>
+        ${certs ? `<div style="margin-bottom:16px"><strong style="font-size:13px;color:var(--text-muted)">Талап етілетін сертификаттар:</strong><div class="job-certs" style="margin-top:8px">${certs}</div></div>` : ''}
+        <div style="white-space:pre-wrap;font-size:14px;line-height:1.8">${j.description || 'Сипаттама жоқ'}</div>
+    `;
+    document.getElementById('jobDetailOverlay').classList.add('active');
+}
+
+function closeDetail() { document.getElementById('jobDetailOverlay').classList.remove('active'); }
+
+function showDemoJobs() {
+    jobs = [
+        { id: 1, company: 'Қазақтелеком', title: 'Senior Network Engineer', description: 'Қазақтелеком компаниясы тәжірибелі желі инженерін іздейді.\n\nМіндеттері:\n- Магистралдық желіні басқару\n- DWDM жабдықтарын конфигурациялау\n- Желі мониторингі және ақаулықтарды жою\n- Жаңа түйіндерді жоспарлау және іске қосу\n\nТалаптар:\n- 5+ жыл тәжірибе\n- CCNP немесе баламасы\n- DWDM технологиясын білу\n- Қазақ/орыс/ағылшын тілдері', location: 'Алматы', salary_min: 700000, salary_max: 950000, required_certs: ['CCNP', 'DWDM'], category: 'ccnp', is_remote: false, is_active: true, created_at: new Date().toISOString() },
+        { id: 2, company: 'Beeline Kazakhstan', title: 'NOC Engineer', description: 'Network Operations Center инженері.\n\nМіндеттері:\n- 24/7 желі мониторингі\n- Инциденттерді тіркеу және шешу\n- Эскалация процедураларын орындау\n\nТалаптар:\n- CCNA сертификаты\n- Сменалық жұмыс кестесі\n- Желі негіздерін жақсы білу', location: 'Алматы', salary_min: 350000, salary_max: 500000, required_certs: ['CCNA'], category: 'ccna', is_remote: false, is_active: true, created_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 3, company: 'Tele2 Kazakhstan', title: 'Wi-Fi Solutions Engineer', description: 'Wi-Fi шешімдері бойынша инженер.\n\nМіндеттері:\n- Кәсіпорын Wi-Fi желілерін жоспарлау\n- Site survey жүргізу\n- AP орнату және конфигурациялау\n\nТалаптар:\n- Wi-Fi технологияларын білу\n- Ekahau немесе аналогты құралдармен тәжірибе', location: 'Нұр-Сұлтан', salary_min: 500000, salary_max: 700000, required_certs: ['CCNA', 'CWNA'], category: 'ccna', is_remote: false, is_active: true, created_at: new Date(Date.now() - 172800000).toISOString() },
+        { id: 4, company: 'DAR Technologies', title: 'Network Automation Engineer', description: 'Желі автоматизациясы бойынша инженер.\n\nМіндеттері:\n- Ansible/Python арқылы желіні автоматтандыру\n- CI/CD pipeline құру\n- Конфигурация менеджменті\n\nТалаптар:\n- Python/Ansible білу\n- CCNP деңгейіндегі білім\n- Git тәжірибесі', location: 'Қашықтан', salary_min: 800000, salary_max: 1200000, required_certs: ['CCNP', 'DevNet'], category: 'ccnp', is_remote: true, is_active: true, created_at: new Date().toISOString() },
+        { id: 5, company: 'TransTelecom', title: 'DWDM инженері', description: 'Оптикалық байланыс инженері.\n\nМіндеттері:\n- DWDM жабдықтарын орнату және конфигурациялау\n- Оптикалық талшықтарды тестілеу\n- Huawei OSN жабдықтарымен жұмыс\n\nТалаптар:\n- DWDM технологиясын білу\n- Huawei тәжірибесі\n- Іссапарға шығуға дайын болу', location: 'Нұр-Сұлтан', salary_min: 600000, salary_max: 850000, required_certs: ['HCIA', 'DWDM'], category: 'dwdm', is_remote: false, is_active: true, created_at: new Date(Date.now() - 43200000).toISOString() },
+    ];
+    renderJobs(jobs);
+    updateStats(jobs);
+}
+</script>
+</body>
+</html>

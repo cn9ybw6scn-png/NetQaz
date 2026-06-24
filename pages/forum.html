@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум — NetQaz.kz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0066FF; --primary-dark: #0052CC; --bg: #0A0E17;
+            --bg-card: #111827; --text: #E5E7EB; --text-muted: #9CA3AF;
+            --border: #1F2937; --accent-green: #10B981; --accent-yellow: #F59E0B;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: var(--primary); text-decoration: none; }
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 22px; font-weight: 700; color: #fff; }
+        .navbar-brand span { color: var(--primary); }
+        .navbar-links { display: flex; gap: 24px; }
+        .navbar-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; }
+        .navbar-links a:hover, .navbar-links a.active { color: #fff; text-decoration: none; }
+        .menu-toggle { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+        .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .section-header h2 { font-size: 24px; }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .post-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 20px; margin-bottom: 12px; display: flex; gap: 16px; transition: border-color 0.2s; cursor: pointer;
+        }
+        .post-card:hover { border-color: var(--primary); }
+        .post-stats { text-align: center; min-width: 60px; }
+        .post-stats .count { font-size: 20px; font-weight: 600; }
+        .post-stats .label { font-size: 11px; color: var(--text-muted); }
+        .post-stats .solved { color: var(--accent-green); }
+        .post-content { flex: 1; }
+        .post-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .post-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; }
+        .post-tag { padding: 2px 8px; border-radius: 4px; background: var(--border); font-size: 11px; color: var(--text-muted); }
+        .post-tag.cat { background: #0066FF22; color: #60A5FA; }
+
+        /* New Post Form */
+        .new-post-form {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 24px; margin-bottom: 24px; display: none;
+        }
+        .new-post-form.active { display: block; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit;
+        }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+
+        /* Post Detail */
+        .post-detail { display: none; }
+        .post-detail.active { display: block; }
+        .post-detail-header { margin-bottom: 24px; }
+        .post-detail-header h2 { font-size: 22px; margin-bottom: 8px; }
+        .answer-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 20px; margin-bottom: 12px;
+        }
+        .answer-card.accepted { border-color: var(--accent-green); }
+        .answer-content { margin-bottom: 8px; white-space: pre-wrap; }
+        .answer-meta { font-size: 12px; color: var(--text-muted); }
+        .answer-form { margin-top: 24px; }
+
+        .empty-state { text-align: center; padding: 60px; color: var(--text-muted); }
+        .back-btn { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 14px; margin-bottom: 16px; }
+        .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .navbar-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-direction: column; padding: 16px 24px; gap: 12px; }
+            .navbar-links.open { display: flex; }
+            .post-card { flex-direction: column; }
+            .post-stats { display: flex; gap: 16px; min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="../index.html" class="navbar-brand">Net<span>Qaz</span>.kz</a>
+    <button class="menu-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">&#9776;</button>
+    <div class="navbar-links">
+        <a href="../index.html">Жаңалықтар</a>
+        <a href="forum.html" class="active">Форум</a>
+        <a href="courses.html">Курстар</a>
+        <a href="jobs.html">Вакансиялар</a>
+        <a href="lab.html">Зертхана</a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- List View -->
+    <div id="listView">
+        <div class="section-header">
+            <h2>Форум</h2>
+            <button class="btn btn-primary" onclick="toggleNewPost()">+ Сұрақ қою</button>
+        </div>
+
+        <div class="new-post-form" id="newPostForm">
+            <div class="form-group">
+                <label>Тақырып</label>
+                <input type="text" id="postTitle" placeholder="Сұрағыңызды қысқаша жазыңыз">
+            </div>
+            <div class="form-group">
+                <label>Санат</label>
+                <select id="postCategory">
+                    <option value="ccna">CCNA</option>
+                    <option value="ccnp">CCNP</option>
+                    <option value="dwdm">DWDM</option>
+                    <option value="wifi">Wi-Fi</option>
+                    <option value="juniper">Juniper</option>
+                    <option value="huawei">Huawei</option>
+                    <option value="other">Басқа</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Мазмұны</label>
+                <textarea id="postContent" placeholder="Сұрағыңызды толық сипаттаңыз..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="submitPost()">Жариялау</button>
+            <button class="btn btn-outline" onclick="toggleNewPost()" style="margin-left:8px">Болдырмау</button>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterPosts('all', this)">Барлығы</button>
+            <button class="filter-btn" onclick="filterPosts('ccna', this)">CCNA</button>
+            <button class="filter-btn" onclick="filterPosts('ccnp', this)">CCNP</button>
+            <button class="filter-btn" onclick="filterPosts('dwdm', this)">DWDM</button>
+            <button class="filter-btn" onclick="filterPosts('wifi', this)">Wi-Fi</button>
+            <button class="filter-btn" onclick="filterPosts('juniper', this)">Juniper</button>
+            <button class="filter-btn" onclick="filterPosts('huawei', this)">Huawei</button>
+        </div>
+
+        <div id="postsList">
+            <div class="loading"><div class="spinner"></div><p>Жүктелуде...</p></div>
+        </div>
+    </div>
+
+    <!-- Detail View -->
+    <div id="detailView" class="post-detail">
+        <button class="back-btn" onclick="showList()">&larr; Форумға оралу</button>
+        <div class="post-detail-header">
+            <h2 id="detailTitle"></h2>
+            <div class="post-meta" id="detailMeta"></div>
+        </div>
+        <div id="detailContent" style="margin-bottom:32px;white-space:pre-wrap"></div>
+
+        <h3 style="margin-bottom:16px">Жауаптар (<span id="answersCount">0</span>)</h3>
+        <div id="answersList"></div>
+
+        <div class="answer-form">
+            <h3 style="margin-bottom:12px">Жауап жазу</h3>
+            <div class="form-group">
+                <textarea id="answerContent" placeholder="Жауабыңызды жазыңыз..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="submitAnswer()">Жіберу</button>
+        </div>
+    </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb;
+let currentUser = null;
+let posts = [];
+let currentPostId = null;
+let currentFilter = 'all';
+
+if (CONFIG.SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+    sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    init();
+} else {
+    showDemoPosts();
+}
+
+async function init() {
+    const { data: { user } } = await sb.auth.getUser();
+    currentUser = user;
+    loadPosts();
+}
+
+async function loadPosts() {
+    const { data, error } = await sb.from('forum_posts')
+        .select('*, profiles(username)')
+        .order('created_at', { ascending: false });
+    if (error) { showDemoPosts(); return; }
+    posts = data || [];
+    renderPosts(posts);
+}
+
+function renderPosts(list) {
+    const el = document.getElementById('postsList');
+    if (list.length === 0) {
+        el.innerHTML = '<div class="empty-state"><p>Әзірге сұрақ жоқ. Алғашқы болып сұрақ қойыңыз!</p></div>';
+        return;
+    }
+    el.innerHTML = list.map(p => `
+        <div class="post-card" onclick="showPost(${p.id})">
+            <div class="post-stats">
+                <div><span class="count">${p.views || 0}</span><br><span class="label">қараған</span></div>
+            </div>
+            <div class="post-content">
+                <div class="post-title">${p.is_solved ? '<span class="solved" style="color:var(--accent-green)">✓</span> ' : ''}${p.title}</div>
+                <div class="post-meta">
+                    <span class="post-tag cat">${p.category?.toUpperCase() || ''}</span>
+                    <span>${p.profiles?.username || 'Белгісіз'}</span>
+                    <span>${new Date(p.created_at).toLocaleDateString('kk-KZ')}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterPosts(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPosts(cat === 'all' ? posts : posts.filter(p => p.category === cat));
+}
+
+function toggleNewPost() {
+    document.getElementById('newPostForm').classList.toggle('active');
+}
+
+async function submitPost() {
+    if (!currentUser) { alert('Алдымен кіріңіз'); return; }
+    const title = document.getElementById('postTitle').value.trim();
+    const content = document.getElementById('postContent').value.trim();
+    const category = document.getElementById('postCategory').value;
+    if (!title || !content) { alert('Тақырып пен мазмұнды толтырыңыз'); return; }
+
+    const { error } = await sb.from('forum_posts').insert({
+        user_id: currentUser.id, title, content, category
+    });
+    if (error) { alert('Қате: ' + error.message); return; }
+    toggleNewPost();
+    loadPosts();
+}
+
+async function showPost(id) {
+    currentPostId = id;
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('detailView').classList.add('active');
+
+    const post = posts.find(p => p.id === id);
+    if (post) {
+        document.getElementById('detailTitle').textContent = post.title;
+        document.getElementById('detailContent').textContent = post.content;
+        document.getElementById('detailMeta').innerHTML = `
+            <span class="post-tag cat">${post.category?.toUpperCase()}</span>
+            <span>${post.profiles?.username || 'Белгісіз'}</span>
+            <span>${new Date(post.created_at).toLocaleDateString('kk-KZ')}</span>
+        `;
+        if (sb) {
+            sb.from('forum_posts').update({ views: (post.views || 0) + 1 }).eq('id', id).then(() => {});
+        }
+    }
+    loadAnswers(id);
+}
+
+async function loadAnswers(postId) {
+    if (!sb) {
+        document.getElementById('answersList').innerHTML = '<div class="empty-state"><p>Жауаптар жоқ</p></div>';
+        document.getElementById('answersCount').textContent = '0';
+        return;
+    }
+    const { data } = await sb.from('forum_answers')
+        .select('*, profiles(username)')
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true });
+    const answers = data || [];
+    document.getElementById('answersCount').textContent = answers.length;
+    if (answers.length === 0) {
+        document.getElementById('answersList').innerHTML = '<div class="empty-state"><p>Жауаптар жоқ. Алғашқы болып жауап беріңіз!</p></div>';
+        return;
+    }
+    document.getElementById('answersList').innerHTML = answers.map(a => `
+        <div class="answer-card ${a.is_accepted ? 'accepted' : ''}">
+            <div class="answer-content">${a.content}</div>
+            <div class="answer-meta">${a.profiles?.username || 'Белгісіз'} &middot; ${new Date(a.created_at).toLocaleDateString('kk-KZ')}</div>
+        </div>
+    `).join('');
+}
+
+async function submitAnswer() {
+    if (!currentUser) { alert('Алдымен кіріңіз'); return; }
+    const content = document.getElementById('answerContent').value.trim();
+    if (!content) return;
+    const { error } = await sb.from('forum_answers').insert({
+        post_id: currentPostId, user_id: currentUser.id, content
+    });
+    if (error) { alert('Қате: ' + error.message); return; }
+    document.getElementById('answerContent').value = '';
+    loadAnswers(currentPostId);
+}
+
+function showList() {
+    document.getElementById('listView').style.display = 'block';
+    document.getElementById('detailView').classList.remove('active');
+    currentPostId = null;
+}
+
+function showDemoPosts() {
+    posts = [
+        { id: 1, title: 'OSPF neighbor-лық орнатылмайды, не себеп?', content: 'Екі роутер арасында OSPF neighbor-лық орнатылмай тұр. Екі жақтың area-сы бірдей, hello/dead timer бірдей...', category: 'ccna', views: 42, is_solved: true, created_at: '2025-06-20', profiles: { username: 'network_kz' } },
+        { id: 2, title: 'DWDM multiplexer-де signal loss болып тұр', content: 'Huawei OSN 8800 жабдығында DWDM каналдарда signal loss байқалуда...', category: 'dwdm', views: 28, is_solved: false, created_at: '2025-06-19', profiles: { username: 'fiber_master' } },
+        { id: 3, title: 'Juniper SRX firewall policy конфигурациясы', content: 'Juniper SRX345 firewall-да security policy дұрыс жұмыс істемей тұр...', category: 'juniper', views: 15, is_solved: false, created_at: '2025-06-18', profiles: { username: 'juniper_kz' } },
+        { id: 4, title: 'CCNP ENCOR 350-401 емтиханына дайындық кеңестері', content: 'CCNP ENCOR емтиханына дайындалып жатырмын. Қандай ресурстарды ұсынасыздар?', category: 'ccnp', views: 67, is_solved: true, created_at: '2025-06-15', profiles: { username: 'cert_hunter' } },
+        { id: 5, title: 'Wi-Fi 6E орнату кезінде DFS каналдар мәселесі', content: 'Кеңсеге Wi-Fi 6E AP орнатып жатырмыз, DFS каналдарда radar detection...', category: 'wifi', views: 31, is_solved: false, created_at: '2025-06-14', profiles: { username: 'wifi_pro' } },
+    ];
+    renderPosts(posts);
+}
+</script>
+</body>
+</html>
